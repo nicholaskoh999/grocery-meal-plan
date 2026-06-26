@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grocery & Meal Plan</title>
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --bg2: #111113;
+    --bg3: #18181b;
+    --bg4: #1e1e22;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.04);
+    --text1: #f4f4f5;
+    --text2: #a1a1aa;
+    --text3: #52525b;
+    --accent: #f97316;
+    --accent2: #fb923c;
+    --accent-dim: rgba(249,115,22,0.12);
+    --accent-glow: rgba(249,115,22,0.25);
+    --green: #22c55e;
+    --green-dim: rgba(34,197,94,0.1);
+    --blue: #3b82f6;
+    --blue-dim: rgba(59,130,246,0.1);
+    --purple: #a855f7;
+    --purple-dim: rgba(168,85,247,0.1);
+    --red: #ef4444;
+    --red-dim: rgba(239,68,68,0.1);
+    --yellow: #eab308;
+    --yellow-dim: rgba(234,179,8,0.1);
+    --teal: #14b8a6;
+    --teal-dim: rgba(20,184,166,0.1);
+    --font: ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow-glow: 0 0 40px rgba(249,115,22,0.08);
+  }
+  [data-theme="light"] {
+    --bg: #f8f8f8;
+    --bg2: #ffffff;
+    --bg3: #f2f2f5;
+    --bg4: #eaeaef;
+    --border: rgba(0,0,0,0.07);
+    --border2: rgba(0,0,0,0.04);
+    --text1: #18181b;
+    --text2: #52525b;
+    --text3: #a1a1aa;
+    --accent-dim: rgba(249,115,22,0.08);
+    --accent-glow: rgba(249,115,22,0.15);
+    --shadow-glow: 0 0 40px rgba(249,115,22,0.04);
+  }
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font);
+    background:var(--bg);
+    color:var(--text1);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    font-size:14px;
+    line-height:1.5;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar{
+    position:sticky;top:0;z-index:100;
+    background:rgba(10,10,11,0.85);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--border);
+    padding:12px 16px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  [data-theme="light"] .topbar{background:rgba(248,248,248,0.9)}
+  .topbar-left{display:flex;align-items:center;gap:10px}
+  .logo-dot{
+    width:28px;height:28px;border-radius:8px;
+    background:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;
+    box-shadow:0 0 16px var(--accent-glow);
+  }
+  .topbar-title{font-size:14px;font-weight:700;letter-spacing:-0.02em}
+  .topbar-sub{font-size:11px;color:var(--text3);margin-top:1px}
+  .theme-btn{
+    background:var(--bg3);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:5px 10px;
+    font-family:var(--font);
+    font-size:11px;
+    color:var(--text2);
+    cursor:pointer;
+    display:flex;align-items:center;gap:5px;
+    transition:border-color .2s,color .2s;
+  }
+  .theme-btn:hover{border-color:var(--accent);color:var(--text1)}
+
+  /* ── LAYOUT ── */
+  .page{max-width:640px;margin:0 auto;padding:16px 14px 100px}
+
+  /* ── PROGRESS CARD ── */
+  .progress-wrap{
+    background:var(--bg2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px;
+    margin-bottom:14px;
+    position:relative;
+    overflow:hidden;
+  }
+  .progress-wrap::before{
+    content:'';
+    position:absolute;top:-40px;right:-40px;
+    width:160px;height:160px;
+    background:radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .prog-eyebrow{
+    font-size:10px;font-weight:700;letter-spacing:0.1em;
+    text-transform:uppercase;color:var(--accent);
+    margin-bottom:12px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .prog-eyebrow::before{content:'';width:16px;height:2px;background:var(--accent);border-radius:2px}
+  .prog-main{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+  .prog-day{
+    font-size:42px;font-weight:800;letter-spacing:-0.04em;
+    line-height:1;color:var(--text1);
+  }
+  .prog-day sup{font-size:16px;font-weight:500;color:var(--text3);vertical-align:super;margin-left:2px}
+  .prog-right{text-align:right}
+  .prog-pct{
+    font-size:28px;font-weight:800;letter-spacing:-0.03em;
+    color:var(--accent);line-height:1;
+    text-shadow:0 0 20px var(--accent-glow);
+  }
+  .prog-pct-label{font-size:10px;color:var(--text3);margin-top:2px}
+  .prog-track{
+    background:var(--bg3);
+    border-radius:99px;height:5px;
+    margin-bottom:12px;overflow:hidden;
+  }
+  .prog-fill{
+    height:100%;border-radius:99px;
+    background:linear-gradient(90deg,#ea580c,var(--accent),var(--accent2));
+    box-shadow:0 0 8px var(--accent-glow);
+    transition:width 1.2s cubic-bezier(.4,0,.2,1);
+  }
+  .prog-dates{
+    display:flex;justify-content:space-between;
+    font-size:10px;color:var(--text3);
+    margin-bottom:10px;
+  }
+  .prog-motto{
+    font-size:11px;color:var(--text2);
+    display:flex;align-items:center;gap:6px;
+    border-top:1px solid var(--border2);
+    padding-top:10px;
+  }
+  .prog-motto::before{content:'⛓';font-size:12px}
+
+  /* ── TABS ── */
+  .tabs{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    gap:6px;margin-bottom:14px;
+  }
+  .tab{
+    background:var(--bg2);
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    padding:10px 4px 8px;
+    font-family:var(--font);font-size:10px;font-weight:600;
+    color:var(--text3);cursor:pointer;
+    transition:all .18s;
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    letter-spacing:0.02em;text-transform:uppercase;
+  }
+  .tab-icon{font-size:18px;line-height:1}
+  .tab:hover:not(.active){color:var(--text2);border-color:var(--border2)}
+  .tab.active{
+    background:var(--accent-dim);
+    border-color:var(--accent);
+    color:var(--accent);
+    box-shadow:0 0 16px var(--accent-glow);
+  }
+
+  /* ── SECTIONS ── */
+  .section{display:none;animation:fadeUp .2s ease}
+  .section.active{display:block}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ── SECTION LABEL ── */
+  .sec-label{
+    font-size:10px;font-weight:700;letter-spacing:0.1em;
+    text-transform:uppercase;color:var(--text3);
+    margin:18px 0 8px 2px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+  /* ── NOTE BOX ── */
+  .note-box{
+    background:var(--bg2);border:1px solid var(--border);
+    border-left:2px solid var(--accent);
+    border-radius:var(--radius-sm);
+    padding:10px 12px;margin-bottom:12px;
+    font-size:12.5px;color:var(--text2);line-height:1.6;
+  }
+  .note-box strong{color:var(--accent)}
+
+  /* ── CATEGORY (GROCERY) ── */
+  .cat{
+    background:var(--bg2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    margin-bottom:8px;
+    overflow:hidden;
+    transition:border-color .2s;
+  }
+  .cat.open{border-color:rgba(255,255,255,0.1)}
+  .cat-head{
+    display:flex;align-items:center;gap:10px;
+    padding:13px 14px;cursor:pointer;
+    transition:background .15s;
+    user-select:none;
+  }
+  .cat-head:hover{background:var(--bg3)}
+  .cat-emoji{font-size:18px;width:28px;text-align:center}
+  .cat-name{
+    flex:1;font-size:13px;font-weight:600;color:var(--text1);
+    letter-spacing:-0.01em;
+  }
+  .cat-badge{
+    background:var(--bg3);border:1px solid var(--border);
+    border-radius:99px;padding:2px 8px;
+    font-size:10px;color:var(--text3);font-weight:600;
+  }
+  .cat-open .cat-badge{border-color:var(--border)}
+  .cat-chevron{
+    color:var(--text3);font-size:10px;
+    transition:transform .2s;margin-left:2px;
+  }
+  .cat.open .cat-chevron{transform:rotate(90deg)}
+  .cat-body{display:none;border-top:1px solid var(--border2)}
+  .cat.open .cat-body{display:block}
+
+  /* ── GROCERY ITEM ── */
+  .g-item{
+    display:flex;align-items:center;gap:12px;
+    padding:10px 14px;
+    border-bottom:1px solid var(--border2);
+    cursor:pointer;transition:background .12s;
+  }
+  .g-item:last-child{border-bottom:none}
+  .g-item:hover{background:var(--bg3)}
+  .g-item.checked{opacity:0.35}
+  .g-item.checked .g-name{text-decoration:line-through}
+  .g-check{
+    width:18px;height:18px;flex-shrink:0;
+    border:1.5px solid var(--text3);border-radius:5px;
+    display:flex;align-items:center;justify-content:center;
+    transition:all .15s;
+  }
+  .g-item.checked .g-check{
+    background:var(--accent);border-color:var(--accent);
+    box-shadow:0 0 8px var(--accent-glow);
+  }
+  .g-item.checked .g-check::after{content:'✓';font-size:10px;font-weight:800;color:#fff}
+  .g-info{flex:1;min-width:0}
+  .g-name{font-size:13px;font-weight:500;color:var(--text1)}
+  .g-cn{font-size:11px;color:var(--text3)}
+  .g-qty{
+    font-size:10px;font-weight:600;color:var(--text3);
+    background:var(--bg3);border:1px solid var(--border2);
+    border-radius:5px;padding:2px 6px;white-space:nowrap;flex-shrink:0;
+  }
+
+  /* ── MEAL CARD ── */
+  .meal{
+    background:var(--bg2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    margin-bottom:8px;
+    overflow:hidden;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  .meal:hover{border-color:rgba(255,255,255,0.1);box-shadow:0 4px 24px rgba(0,0,0,0.3)}
+  .meal-head{padding:14px;border-bottom:1px solid var(--border2)}
+  .meal-num{
+    font-size:9px;font-weight:800;letter-spacing:0.12em;
+    color:var(--text3);text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .meal-title{font-size:15px;font-weight:700;letter-spacing:-0.02em;color:var(--text1);line-height:1.2}
+  .meal-cn{font-size:11px;color:var(--text3);margin-top:2px}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .tag{
+    font-size:9px;font-weight:700;letter-spacing:0.06em;
+    text-transform:uppercase;padding:3px 7px;border-radius:4px;
+    border:1px solid transparent;
+  }
+  .tag-steam{background:var(--teal-dim);color:var(--teal);border-color:rgba(20,184,166,0.2)}
+  .tag-korean{background:var(--red-dim);color:var(--red);border-color:rgba(239,68,68,0.2)}
+  .tag-nocook{background:var(--purple-dim);color:var(--purple);border-color:rgba(168,85,247,0.2)}
+  .tag-backup{background:var(--yellow-dim);color:var(--yellow);border-color:rgba(234,179,8,0.2)}
+  .tag-soup{background:var(--blue-dim);color:var(--blue);border-color:rgba(59,130,246,0.2)}
+  .tag-airfryer{background:var(--red-dim);color:#f97316;border-color:rgba(249,115,22,0.2)}
+  .tag-quick{background:var(--green-dim);color:var(--green);border-color:rgba(34,197,94,0.2)}
+
+  .meal-steps{padding:10px 14px}
+  .step{
+    display:flex;gap:10px;
+    padding:5px 0;
+    border-bottom:1px solid var(--border2);
+  }
+  .step:last-child{border-bottom:none}
+  .step-n{
+    font-size:9px;font-weight:800;color:var(--accent);
+    min-width:16px;padding-top:3px;letter-spacing:0.04em;
+  }
+  .step-t{font-size:12.5px;color:var(--text2);line-height:1.6}
+
+  /* ── STAPLES LIST ── */
+  .staples{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:8px}
+  .staples-head{
+    display:flex;align-items:center;gap:10px;
+    padding:13px 14px;cursor:pointer;
+    transition:background .15s;user-select:none;
+  }
+  .staples-head:hover{background:var(--bg3)}
+  .staples-head-title{flex:1;font-size:13px;font-weight:600;color:var(--text1)}
+  .staples-body{display:none;border-top:1px solid var(--border2)}
+  .staples.open .staples-body{display:block}
+  .staples.open .cat-chevron{transform:rotate(90deg)}
+  .s-item{
+    display:flex;align-items:flex-start;gap:8px;
+    padding:8px 14px;
+    border-bottom:1px solid var(--border2);
+    font-size:12.5px;color:var(--text2);
+  }
+  .s-item:last-child{border-bottom:none}
+  .s-dot{color:var(--accent);flex-shrink:0;line-height:1.7;font-size:10px}
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar{width:4px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px}
+</style>
+<style>
+  /* UI refresh: cleaner planner surface, lighter default, denser scanning. */
+  :root {
+    --bg: #f3f5f1;
+    --bg2: #ffffff;
+    --bg3: #eef2ec;
+    --bg4: #e2e7df;
+    --border: rgba(33, 43, 35, 0.12);
+    --border2: rgba(33, 43, 35, 0.07);
+    --text1: #162016;
+    --text2: #536156;
+    --text3: #879184;
+    --accent: #2f8f5b;
+    --accent2: #f28c38;
+    --accent-dim: rgba(47, 143, 91, 0.11);
+    --accent-glow: rgba(47, 143, 91, 0.22);
+    --green: #2f8f5b;
+    --green-dim: rgba(47, 143, 91, 0.1);
+    --blue: #2b6cb0;
+    --blue-dim: rgba(43, 108, 176, 0.1);
+    --purple: #8b5cf6;
+    --purple-dim: rgba(139, 92, 246, 0.1);
+    --red: #d94848;
+    --red-dim: rgba(217, 72, 72, 0.1);
+    --yellow: #b7791f;
+    --yellow-dim: rgba(183, 121, 31, 0.12);
+    --teal: #0f766e;
+    --teal-dim: rgba(15, 118, 110, 0.1);
+    --radius: 10px;
+    --radius-sm: 7px;
+    --shadow-glow: 0 16px 50px rgba(32, 42, 34, 0.08);
+  }
+  [data-theme="dark"] {
+    --bg: #111510;
+    --bg2: #181d17;
+    --bg3: #20271f;
+    --bg4: #2c342a;
+    --border: rgba(232, 238, 226, 0.1);
+    --border2: rgba(232, 238, 226, 0.06);
+    --text1: #f2f6ee;
+    --text2: #b2bba9;
+    --text3: #737e6c;
+    --accent: #5fca89;
+    --accent2: #f7a24d;
+    --accent-dim: rgba(95, 202, 137, 0.12);
+    --accent-glow: rgba(95, 202, 137, 0.2);
+    --shadow-glow: 0 16px 50px rgba(0, 0, 0, 0.22);
+  }
+  [data-theme="light"] {
+    --bg: #f3f5f1;
+    --bg2: #ffffff;
+    --bg3: #eef2ec;
+    --bg4: #e2e7df;
+    --border: rgba(33, 43, 35, 0.12);
+    --border2: rgba(33, 43, 35, 0.07);
+    --text1: #162016;
+    --text2: #536156;
+    --text3: #879184;
+    --accent-dim: rgba(47, 143, 91, 0.11);
+    --accent-glow: rgba(47, 143, 91, 0.22);
+    --shadow-glow: 0 16px 50px rgba(32, 42, 34, 0.08);
+  }
+  body {
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.68), rgba(255,255,255,0) 220px),
+      var(--bg);
+    letter-spacing: 0;
+  }
+  [data-theme="dark"] body,
+  body[data-theme="dark"] {
+    background:
+      linear-gradient(180deg, rgba(95,202,137,0.06), rgba(95,202,137,0) 240px),
+      var(--bg);
+  }
+  .topbar {
+    padding: 10px 18px;
+    background: rgba(243, 245, 241, 0.9);
+    box-shadow: 0 1px 0 var(--border2);
+  }
+  [data-theme="dark"] .topbar { background: rgba(17, 21, 16, 0.88); }
+  [data-theme="light"] .topbar { background: rgba(243, 245, 241, 0.9); }
+  .logo-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), #8abf55);
+    box-shadow: none;
+  }
+  .topbar-title { font-size: 15px; letter-spacing: 0; }
+  .topbar-sub { color: var(--text2); }
+  .theme-btn {
+    min-height: 34px;
+    border-radius: 999px;
+    padding: 6px 12px;
+    background: var(--bg2);
+    color: var(--text2);
+    box-shadow: 0 8px 24px rgba(32, 42, 34, 0.06);
+  }
+  .page {
+    max-width: 980px;
+    padding: 18px 16px 100px;
+  }
+  .progress-wrap {
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-glow);
+  }
+  .progress-wrap::before { display: none; }
+  .prog-eyebrow {
+    color: var(--text2);
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+  .prog-eyebrow::before {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .prog-day { font-size: clamp(34px, 6vw, 56px); letter-spacing: 0; }
+  .prog-pct {
+    color: var(--accent);
+    text-shadow: none;
+  }
+  .prog-track { height: 8px; background: var(--bg3); }
+  .prog-fill {
+    background: linear-gradient(90deg, var(--accent), #8abf55, var(--accent2));
+    box-shadow: none;
+  }
+  .prog-motto {
+    border-top: 1px solid var(--border2);
+    color: var(--text2);
+  }
+  .prog-motto::before { content: '*'; color: var(--accent); }
+  .tabs {
+    position: sticky;
+    top: 58px;
+    z-index: 80;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 8px 0;
+    background: linear-gradient(180deg, var(--bg) 72%, rgba(255,255,255,0));
+  }
+  .tab {
+    min-height: 58px;
+    border-radius: 10px;
+    padding: 9px 6px;
+    background: var(--bg2);
+    color: var(--text2);
+    text-transform: none;
+    letter-spacing: 0;
+    box-shadow: 0 8px 22px rgba(32, 42, 34, 0.04);
+  }
+  .tab-icon { font-size: 17px; }
+  .tab.active {
+    background: var(--text1);
+    border-color: var(--text1);
+    color: var(--bg2);
+    box-shadow: 0 12px 30px rgba(22, 32, 22, 0.16);
+  }
+  .section.active { animation: fadeUp .16s ease; }
+  .sec-label {
+    margin: 14px 0 9px 2px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+  .note-box,
+  .cat,
+  .meal,
+  .staples {
+    border-radius: 10px;
+    background: var(--bg2);
+    box-shadow: 0 10px 28px rgba(32, 42, 34, 0.05);
+  }
+  .cat { margin-bottom: 10px; }
+  .cat.open { border-color: rgba(47, 143, 91, 0.28); }
+  .cat-head,
+  .staples-head {
+    padding: 14px;
+  }
+  .cat-head:hover,
+  .staples-head:hover,
+  .g-item:hover { background: var(--bg3); }
+  .cat-emoji {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--bg3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cat-name,
+  .staples-head-title { font-size: 14px; letter-spacing: 0; }
+  .cat-badge,
+  .g-qty {
+    border-radius: 999px;
+    background: var(--bg3);
+    color: var(--text2);
+  }
+  .cat-chevron { font-size: 16px; }
+  .g-item {
+    min-height: 50px;
+    padding: 10px 14px;
+  }
+  .g-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border-color: var(--border);
+    background: var(--bg2);
+  }
+  .g-item.checked {
+    opacity: 1;
+    background: var(--accent-dim);
+  }
+  .g-item.checked .g-info { opacity: .48; }
+  .g-item.checked .g-check {
+    box-shadow: none;
+    background: var(--accent);
+  }
+  .g-item.checked .g-check::after { content: '✓'; }
+  .g-name { font-size: 13.5px; }
+  .meal { margin-bottom: 10px; }
+  .meal:hover {
+    border-color: rgba(47, 143, 91, 0.26);
+    box-shadow: 0 14px 34px rgba(32, 42, 34, 0.08);
+  }
+  .meal-head {
+    padding: 15px;
+    background: linear-gradient(180deg, var(--bg2), var(--bg3));
+  }
+  .meal-num { color: var(--accent); letter-spacing: 0.08em; }
+  .meal-title { font-size: 16px; letter-spacing: 0; }
+  .tag {
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+    padding: 4px 8px;
+  }
+  .meal-steps { padding: 10px 15px; }
+  .step { gap: 12px; padding: 7px 0; }
+  .step-n {
+    min-width: 22px;
+    color: var(--accent);
+  }
+  .s-item { padding: 10px 14px; }
+  .s-dot { color: var(--accent); }
+  @media (min-width: 760px) {
+    #sec0.section.active {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+    }
+    #sec0 .cat { margin-bottom: 0; }
+    #sec1.section.active,
+    #sec2.section.active,
+    #sec3.section.active {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+    }
+    #sec1 .sec-label,
+    #sec2 .sec-label,
+    #sec3 .sec-label,
+    #sec1 .note-box,
+    #sec2 .note-box,
+    #sec3 .note-box {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 430px) {
+    .topbar { padding: 9px 12px; }
+    .topbar-sub { display: none; }
+    .page { padding: 12px 10px 84px; }
+    .progress-wrap { padding: 15px; }
+    .tabs {
+      top: 54px;
+      gap: 6px;
+    }
+    .tab {
+      min-height: 54px;
+      font-size: 9.5px;
+    }
+    .cat-head,
+    .staples-head,
+    .g-item { padding-left: 11px; padding-right: 11px; }
+    .g-qty { max-width: 94px; white-space: normal; text-align: right; }
+  }
+  .grocery-tools {
+    grid-column: 1 / -1;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(32, 42, 34, 0.05);
+    margin-bottom: 10px;
+    padding: 10px;
+  }
+  .grocery-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  .tool-btn {
+    min-height: 34px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg3);
+    color: var(--text1);
+    cursor: pointer;
+    font: 700 12px/1 var(--font);
+    padding: 0 12px;
+  }
+  .tool-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .tool-btn:hover { filter: brightness(.98); }
+  .grocery-form {
+    display: none;
+    grid-template-columns: minmax(120px, .8fr) repeat(3, minmax(0, 1fr)) auto;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .grocery-form select,
+  .grocery-form input {
+    width: 100%;
+    min-height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text1);
+    font: 500 12px/1.2 var(--font);
+    padding: 0 10px;
+  }
+  .grocery-hint {
+    display: none;
+    color: var(--text3);
+    font-size: 11px;
+    margin-top: 8px;
+  }
+  .g-delete {
+    display: none;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--red-dim);
+    color: var(--red);
+    cursor: pointer;
+    font: 800 16px/1 var(--font);
+    flex-shrink: 0;
+  }
+  body.grocery-editing .grocery-form { display: grid; }
+  body.grocery-editing .grocery-hint,
+  body.grocery-editing .g-delete { display: inline-flex; align-items: center; justify-content: center; }
+  body.grocery-editing .g-item { cursor: default; }
+  body.grocery-editing .g-item:hover { background: transparent; }
+  body.grocery-editing .cat { border-color: rgba(47, 143, 91, 0.22); }
+  @media (max-width: 680px) {
+    .grocery-form { grid-template-columns: 1fr 1fr; }
+    .grocery-form .tool-btn { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body data-theme="light">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo-dot">🥗</div>
+    <div>
+      <div class="topbar-title">Grocery & Meal Plan</div>
+      <div class="topbar-sub">Weekly fat loss · 100-day challenge</div>
+    </div>
+  </div>
+  <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">
+    <span id="themeIcon">🌙</span><span id="themeLabel">Dark</span>
+  </button>
+</div>
+
+<div class="page">
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="prog-eyebrow">100-Day Challenge</div>
+    <div class="prog-main">
+      <div class="prog-day" id="dayNum">0<sup>/ 100</sup></div>
+      <div class="prog-right">
+        <div class="prog-pct" id="pctNum">0%</div>
+        <div class="prog-pct-label">complete</div>
+      </div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <div class="prog-dates"><span>22 Jun 2026</span><span>30 Sep 2026</span></div>
+    <div class="prog-motto">Small steps every day. Don't break the chain.</div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(0)"><span class="tab-icon">🛒</span>Grocery</button>
+    <button class="tab" onclick="switchTab(1)"><span class="tab-icon">🌅</span>Breakfast</button>
+    <button class="tab" onclick="switchTab(2)"><span class="tab-icon">☀️</span>Lunch</button>
+    <button class="tab" onclick="switchTab(3)"><span class="tab-icon">🌙</span>Dinner</button>
+  </div>
+
+  <!-- ===== GROCERY ===== -->
+  <div class="section active" id="sec0">
+    <div class="grocery-tools">
+      <div class="grocery-actions">
+        <button class="tool-btn" id="groceryEditBtn" onclick="toggleGroceryEdit()">Edit</button>
+        <button class="tool-btn primary" id="grocerySaveBtn" onclick="saveGrocery()" style="display:none">Save</button>
+      </div>
+      <div class="grocery-form" id="groceryForm">
+        <select id="addCat"></select>
+        <input id="addName" type="text" placeholder="Item name">
+        <input id="addCn" type="text" placeholder="中文 / note">
+        <input id="addQty" type="text" placeholder="Qty">
+        <button class="tool-btn primary" onclick="addGroceryItem()">Add</button>
+      </div>
+      <div class="grocery-hint">Edit mode: add new items here, or tap × on an item to remove it. Save keeps the list on this browser.</div>
+    </div>
+
+    <!-- Meat & Protein -->
+    <div class="cat" id="c0">
+      <div class="cat-head" onclick="toggleCat('c0')">
+        <span class="cat-emoji">🥩</span>
+        <span class="cat-name">Meat & Protein</span>
+        <span class="cat-badge">8</span>
+        <span class="cat-chevron">›</span>
+      </div>
+      <div class="cat-body">
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Chicken Breast</div><div class="g-cn">鸡胸肉</div></div><div class="g-qty">1.5–2 kg</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Chicken Thigh</div><div class="g-cn">鸡腿肉</div></div><div class="g-qty">700g–1 kg</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Eggs</div><div class="g-cn">鸡蛋</div></div><div class="g-qty">20 pcs</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Lean Pork Mince</div><div class="g-cn">瘦猪肉碎</div></div><div class="g-qty">500g</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Tofu</div><div class="g-cn">豆腐</div></div><div class="g-qty">1–2 packs</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">SCS Reduced Fat Cheese</div><div class="g-cn">低脂芝士</div></div><div class="g-qty">1 pack</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Farm's Best Chicken Sausage</div><div class="g-cn">鸡肉香肠</div></div><div class="g-qty">1 pack</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Fishball</div><div class="g-cn">鱼丸</div></div><div class="g-qty">1 pack</div></div>
+      </div>
+    </div>
+
+    <!-- Vegetables -->
+    <div class="cat" id="c1">
+      <div class="cat-head" onclick="toggleCat('c1')">
+        <span class="cat-emoji">🥦</span>
+        <span class="cat-name">Vegetables</span>
+        <span class="cat-badge">8</span>
+        <span class="cat-chevron">›</span>
+      </div>
+      <div class="cat-body">
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Cabbage</div><div class="g-cn">包菜</div></div><div class="g-qty">1 head</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Lettuce / Romaine</div><div class="g-cn">生菜</div></div><div class="g-qty">1 pack</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Cucumber</div><div class="g-cn">黄瓜</div></div><div class="g-qty">2 pcs</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Carrot</div><div class="g-cn">红萝卜</div></div><div class="g-qty">1 pack</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Bean Sprout</div><div class="g-cn">豆芽</div></div><div class="g-qty">1 pack</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Mushroom</div><div class="g-cn">菇类</div></div><div class="g-qty">1 pack</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Broccoli</div><div class="g-cn">西兰花</div></div><div class="g-qty">2 packs</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Spring Onion</div><div class="g-cn">青葱</div></div><div class="g-qty">1 bunch</div></div>
+      </div>
+    </div>
+
+    <!-- Carbs -->
+    <div class="cat" id="c2">
+      <div class="cat-head" onclick="toggleCat('c2')">
+        <span class="cat-emoji">🍚</span>
+        <span class="cat-name">Carbs</span>
+        <span class="cat-badge">4</span>
+        <span class="cat-chevron">›</span>
+      </div>
+      <div class="cat-body">
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Japanese / Short Grain Rice</div><div class="g-cn">日本米 — dinner/home</div></div><div class="g-qty">—</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Purple Sweet Potato</div><div class="g-cn">紫番薯 — office</div></div><div class="g-qty">—</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Sweet Potato</div><div class="g-cn">番薯 — office</div></div><div class="g-qty">—</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Massimo 100% Whole Wheat Bread</div><div class="g-cn">全麦面包</div></div><div class="g-qty">—</div></div>
+      </div>
+    </div>
+
+    <!-- Korean -->
+    <div class="cat" id="c3">
+      <div class="cat-head" onclick="toggleCat('c3')">
+        <span class="cat-emoji">🌶️</span>
+        <span class="cat-name">Korean Ingredients</span>
+        <span class="cat-badge">9</span>
+        <span class="cat-chevron">›</span>
+      </div>
+      <div class="cat-body">
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Kimchi</div><div class="g-cn">泡菜</div></div><div class="g-qty">1 pack</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Gochujang</div><div class="g-cn">韩式辣酱</div></div><div class="g-qty">1 tub</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Doenjang Soybean Paste</div><div class="g-cn">韩式大酱</div></div><div class="g-qty">Optional</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Korean Roasted Seaweed</div><div class="g-cn">韩式烤海苔</div></div><div class="g-qty">1 pack</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Sesame Oil</div><div class="g-cn">麻油</div></div><div class="g-qty">small bottle</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Sesame Seeds</div><div class="g-cn">芝麻</div></div><div class="g-qty">1 small pack</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Gochugaru</div><div class="g-cn">韩式辣椒粉</div></div><div class="g-qty">Optional</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Garlic / Garlic Paste</div><div class="g-cn">蒜 / 蒜蓉</div></div><div class="g-qty">1 pack</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Light Soy Sauce</div><div class="g-cn">生抽</div></div><div class="g-qty">if no stock</div></div>
+      </div>
+    </div>
+
+    <!-- Sauce -->
+    <div class="cat" id="c4">
+      <div class="cat-head" onclick="toggleCat('c4')">
+        <span class="cat-emoji">🥫</span>
+        <span class="cat-name">Sauce & Mayo</span>
+        <span class="cat-badge">6</span>
+        <span class="cat-chevron">›</span>
+      </div>
+      <div class="cat-body">
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">TOPVALU Calorie Half Mayonnaise</div><div class="g-cn">低卡美乃滋</div></div><div class="g-qty">if available</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Light / Reduced Fat Mayo</div><div class="g-cn">低脂美乃滋</div></div><div class="g-qty">backup</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Mustard</div><div class="g-cn">黄芥末</div></div><div class="g-qty">Optional</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Vinegar</div><div class="g-cn">醋</div></div><div class="g-qty">if no stock</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Black Pepper</div><div class="g-cn">黑胡椒</div></div><div class="g-qty">if no stock</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Garlic Powder</div><div class="g-cn">蒜粉</div></div><div class="g-qty">Optional</div></div>
+      </div>
+    </div>
+
+    <!-- Drinks -->
+    <div class="cat" id="c5">
+      <div class="cat-head" onclick="toggleCat('c5')">
+        <span class="cat-emoji">🥛</span>
+        <span class="cat-name">Drinks & Snacks</span>
+        <span class="cat-badge">8</span>
+        <span class="cat-chevron">›</span>
+      </div>
+      <div class="cat-body">
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">V-Soy No Sugar Added</div><div class="g-cn">无糖豆奶 200ml × 4–6</div></div><div class="g-qty">office</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">HOMESOY No Sugar Added</div><div class="g-cn">无糖豆奶 1L × 1</div></div><div class="g-qty">Optional</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Low Fat Milk</div><div class="g-cn">低脂牛奶</div></div><div class="g-qty">office bfast</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Plain Greek Yogurt</div><div class="g-cn">原味希腊酸奶</div></div><div class="g-qty">office bfast</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Apple</div><div class="g-cn">苹果</div></div><div class="g-qty">5–6 pcs</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Banana</div><div class="g-cn">香蕉</div></div><div class="g-qty">1 bunch</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Zero Sugar Jelly / Konjac Jelly</div><div class="g-cn">零糖果冻</div></div><div class="g-qty">1 pack</div></div>
+        <div class="g-item" onclick="toggleCheck(this)"><div class="g-check"></div><div class="g-info"><div class="g-name">Frozen Edamame</div><div class="g-cn">冷冻毛豆</div></div><div class="g-qty">1 pack</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== BREAKFAST ===== -->
+  <div class="section" id="sec1">
+    <div class="sec-label">Bring from home</div>
+    <div class="staples" id="stpl">
+      <div class="staples-head" onclick="toggleStaples('stpl')">
+        <span style="font-size:16px">🧺</span>
+        <span class="staples-head-title">Office Breakfast Staples</span>
+        <span class="cat-chevron" style="margin-left:auto">›</span>
+      </div>
+      <div class="staples-body">
+        <div class="s-item"><span class="s-dot">▸</span><span>Boiled eggs 水煮蛋 — bring from home / steam mini</span></div>
+        <div class="s-item"><span class="s-dot">▸</span><span>Whole wheat bread 全麦面包 — breakfast or lunch</span></div>
+        <div class="s-item"><span class="s-dot">▸</span><span>SCS Reduced Fat Cheese 低脂芝士 — breakfast / sandwich</span></div>
+        <div class="s-item"><span class="s-dot">▸</span><span>Purple sweet potato 紫番薯 — steam mini</span></div>
+        <div class="s-item"><span class="s-dot">▸</span><span>Ayam Brand Tuna in Water 水浸金枪鱼罐头 — 1 day</span></div>
+        <div class="s-item"><span class="s-dot">▸</span><span>Ayam Brand Pulled Chicken 鸡肉丝罐头 — 2 days</span></div>
+        <div class="s-item"><span class="s-dot">▸</span><span>V-Soy No Sugar 无糖豆奶 — 200ml × 4–6</span></div>
+        <div class="s-item"><span class="s-dot">▸</span><span>Apple / Banana 苹果 / 香蕉 — backup snack</span></div>
+        <div class="s-item"><span class="s-dot">▸</span><span>Light mayo 低脂美乃滋 — small amount for sandwich</span></div>
+      </div>
+    </div>
+
+    <div class="sec-label">Breakfast ideas</div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 01</div><div class="meal-title">Steam Mini Eggs + Sweet Potato</div><div class="meal-cn">蒸蛋 + 紫番薯</div><div class="tags"><span class="tag tag-steam">Steam Mini</span><span class="tag tag-quick">Easy</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">前一晚洗好紫番薯/番薯，切半或切块</div></div><div class="step"><div class="step-n">02</div><div class="step-t">早上带去 office</div></div><div class="step"><div class="step-n">03</div><div class="step-t">放进 steam mini：番薯 + 鸡蛋一起蒸</div></div><div class="step"><div class="step-n">04</div><div class="step-t">蒸熟后先吃鸡蛋，再吃番薯</div></div><div class="step"><div class="step-n">05</div><div class="step-t">配 V-Soy no sugar 或低脂牛奶</div></div></div></div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 02</div><div class="meal-title">Egg Cheese Bread</div><div class="meal-cn">鸡蛋芝士全麦早餐</div><div class="tags"><span class="tag tag-nocook">No-Cook</span><span class="tag tag-quick">Easy</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">前一晚先煮好 2 粒鸡蛋</div></div><div class="step"><div class="step-n">02</div><div class="step-t">早上带全麦面包 2 片</div></div><div class="step"><div class="step-n">03</div><div class="step-t">Office 吃的时候夹鸡蛋 + SCS reduced fat cheese</div></div><div class="step"><div class="step-n">04</div><div class="step-t">可以加黄瓜片</div></div><div class="step"><div class="step-n">05</div><div class="step-t">Light mayo 最多 1 tsp，不放也可以</div></div></div></div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 03</div><div class="meal-title">Greek Yogurt Fruit Bowl</div><div class="meal-cn">酸奶水果早餐</div><div class="tags"><span class="tag tag-nocook">No-Cook</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">早上带 plain Greek yogurt</div></div><div class="step"><div class="step-n">02</div><div class="step-t">香蕉或苹果切块</div></div><div class="step"><div class="step-n">03</div><div class="step-t">Office 直接倒进碗里</div></div><div class="step"><div class="step-n">04</div><div class="step-t">想更饱可以加 1 片全麦面包</div></div><div class="step"><div class="step-n">05</div><div class="step-t">不要加蜂蜜或糖</div></div></div></div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 04</div><div class="meal-title">V-Soy + Bread + Egg</div><div class="meal-cn">豆奶全麦鸡蛋</div><div class="tags"><span class="tag tag-nocook">No-Cook</span><span class="tag tag-quick">Fastest</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">前一晚煮 2 粒鸡蛋</div></div><div class="step"><div class="step-n">02</div><div class="step-t">早上带 V-Soy 200ml</div></div><div class="step"><div class="step-n">03</div><div class="step-t">带全麦面包 2 片</div></div><div class="step"><div class="step-n">04</div><div class="step-t">Office 直接吃，最省时间</div></div><div class="step"><div class="step-n">05</div><div class="step-t">10am 饿的话再吃苹果/香蕉</div></div></div></div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 05</div><div class="meal-title">Cheese Toast Backup</div><div class="meal-cn">芝士全麦备用早餐</div><div class="tags"><span class="tag tag-backup">Backup</span><span class="tag tag-nocook">No-Cook</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">Office 放一包全麦面包和低脂芝士备用</div></div><div class="step"><div class="step-n">02</div><div class="step-t">早餐来不及准备时直接吃</div></div><div class="step"><div class="step-n">03</div><div class="step-t">可以配 V-Soy no sugar</div></div><div class="step"><div class="step-n">04</div><div class="step-t">这餐蛋白质比较少，午餐/晚餐补鸡肉</div></div><div class="step"><div class="step-n">05</div><div class="step-t">不要加普通 mayo</div></div></div></div>
+  </div>
+
+  <!-- ===== LUNCH ===== -->
+  <div class="section" id="sec2">
+    <div class="sec-label">Lunch ideas</div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 01</div><div class="meal-title">Steam Mini Sweet Potato + Eggs</div><div class="meal-cn">蒸番薯鸡蛋午餐</div><div class="tags"><span class="tag tag-steam">Steam Mini</span><span class="tag tag-quick">Easy</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">早上把紫番薯/番薯洗干净，切半或切块</div></div><div class="step"><div class="step-n">02</div><div class="step-t">带到 office，放进 steam mini 蒸到软</div></div><div class="step"><div class="step-n">03</div><div class="step-t">鸡蛋可以家里先煮熟，或 office steam mini 一起蒸</div></div><div class="step"><div class="step-n">04</div><div class="step-t">吃的时候配 V-Soy no sugar</div></div><div class="step"><div class="step-n">05</div><div class="step-t">还饿的话加苹果或香蕉</div></div></div></div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 02</div><div class="meal-title">Pulled Chicken Cheese Sandwich</div><div class="meal-cn">鸡肉丝芝士全麦三文治</div><div class="tags"><span class="tag tag-nocook">No-Cook</span><span class="tag tag-quick">Easy</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">早上带全麦面包 2–4 片</div></div><div class="step"><div class="step-n">02</div><div class="step-t">打开 pulled chicken，沥掉多余汁</div></div><div class="step"><div class="step-n">03</div><div class="step-t">面包夹 pulled chicken + SCS reduced fat cheese</div></div><div class="step"><div class="step-n">04</div><div class="step-t">Light mayo 只放 1 tsp–1 tbsp</div></div><div class="step"><div class="step-n">05</div><div class="step-t">配黄瓜/水果和 V-Soy</div></div></div></div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 03</div><div class="meal-title">Tuna Mayo Sandwich</div><div class="meal-cn">金枪鱼低脂美乃滋三文治</div><div class="tags"><span class="tag tag-nocook">No-Cook</span><span class="tag tag-backup">1× per week</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">这餐一星期只安排 1 次</div></div><div class="step"><div class="step-n">02</div><div class="step-t">打开 tuna in water，沥干水</div></div><div class="step"><div class="step-n">03</div><div class="step-t">加 light mayo 1 tsp–1 tbsp，拌均匀</div></div><div class="step"><div class="step-n">04</div><div class="step-t">全麦面包夹 tuna + 黄瓜片</div></div><div class="step"><div class="step-n">05</div><div class="step-t">配 V-Soy 或水果</div></div></div></div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 04</div><div class="meal-title">Steam Mini Fishball Tofu Bowl</div><div class="meal-cn">鱼丸豆腐蒸碗</div><div class="tags"><span class="tag tag-steam">Steam Mini</span><span class="tag tag-soup">Warm Meal</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">早上把豆腐切块，菇洗好，鱼丸放进盒子</div></div><div class="step"><div class="step-n">02</div><div class="step-t">Office 放进 steam mini，加一点水</div></div><div class="step"><div class="step-n">03</div><div class="step-t">蒸到鱼丸热透，豆腐变热</div></div><div class="step"><div class="step-n">04</div><div class="step-t">吃前加少量生抽和黑胡椒</div></div><div class="step"><div class="step-n">05</div><div class="step-t">主食可以配一小条紫番薯</div></div></div></div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 05</div><div class="meal-title">Egg Cheese Bread + Fruit</div><div class="meal-cn">鸡蛋芝士全麦午餐</div><div class="tags"><span class="tag tag-nocook">No-Cook</span><span class="tag tag-backup">Backup</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">家里先煮 2–3 粒鸡蛋</div></div><div class="step"><div class="step-n">02</div><div class="step-t">Office 午餐吃全麦面包 + 鸡蛋 + 低脂芝士</div></div><div class="step"><div class="step-n">03</div><div class="step-t">Light mayo 可以放少量，不放也可以</div></div><div class="step"><div class="step-n">04</div><div class="step-t">配一个苹果或香蕉</div></div><div class="step"><div class="step-n">05</div><div class="step-t">再配 V-Soy no sugar</div></div></div></div>
+  </div>
+
+  <!-- ===== DINNER ===== -->
+  <div class="section" id="sec3">
+    <div class="note-box"><strong>Dinner note —</strong> Eaten at home. Sweet potato & bread are office-only. Use <strong>rice (70g dry)</strong> as the carb base.</div>
+    <div class="sec-label">Dinner ideas</div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 01</div><div class="meal-title">Gochujang Chicken Breast Bowl</div><div class="meal-cn">韩式辣酱鸡胸肉饭</div><div class="tags"><span class="tag tag-korean">Korean</span><span class="tag tag-airfryer">Air Fryer</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">煮饭：生米 70g，先放去电饭锅煮</div></div><div class="step"><div class="step-n">02</div><div class="step-t">切鸡胸肉：切成小块或薄片，比较容易熟</div></div><div class="step"><div class="step-n">03</div><div class="step-t">腌鸡肉：gochujang 1 tbsp + 生抽 1 tbsp + 蒜 + 黑胡椒，腌 10–15 分钟</div></div><div class="step"><div class="step-n">04</div><div class="step-t">切配菜：黄瓜切片，泡菜拿一点出来，海苔剪小片</div></div><div class="step"><div class="step-n">05</div><div class="step-t">煮鸡肉：Air fryer 180°C 12–15 分钟，或平底锅少油煎熟</div></div><div class="step"><div class="step-n">06</div><div class="step-t">装盘：饭 + 鸡肉 + 黄瓜 + 泡菜 + 海苔</div></div><div class="step"><div class="step-n">07</div><div class="step-t">收尾：芝麻少量，麻油只滴几滴</div></div></div></div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 02</div><div class="meal-title">Kimchi Chicken Stir Fry</div><div class="meal-cn">泡菜炒鸡</div><div class="tags"><span class="tag tag-korean">Korean</span><span class="tag tag-quick">One Pan</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">切鸡肉：鸡胸肉或鸡腿肉切片</div></div><div class="step"><div class="step-n">02</div><div class="step-t">切菜：包菜切丝，菇切小块</div></div><div class="step"><div class="step-n">03</div><div class="step-t">热锅：少油，把鸡肉先煎到 7 成熟</div></div><div class="step"><div class="step-n">04</div><div class="step-t">加泡菜：放泡菜一起炒，让鸡肉吸味</div></div><div class="step"><div class="step-n">05</div><div class="step-t">加蔬菜：放包菜和菇，炒到变软</div></div><div class="step"><div class="step-n">06</div><div class="step-t">调味：生抽少量，黑胡椒一点就好</div></div><div class="step"><div class="step-n">07</div><div class="step-t">完成：炒到鸡肉全熟，直接配饭或单吃</div></div></div></div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 03</div><div class="meal-title">Chicken Tofu Kimchi Soup</div><div class="meal-cn">鸡肉豆腐泡菜锅</div><div class="tags"><span class="tag tag-korean">Korean</span><span class="tag tag-soup">Soup</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">切材料：鸡肉切片，豆腐切块，菇和包菜洗好</div></div><div class="step"><div class="step-n">02</div><div class="step-t">煮汤底：锅里加水，放泡菜和一点 gochujang</div></div><div class="step"><div class="step-n">03</div><div class="step-t">下鸡肉：水滚后放鸡肉，煮到变色</div></div><div class="step"><div class="step-n">04</div><div class="step-t">下豆腐：加入豆腐、菇、包菜</div></div><div class="step"><div class="step-n">05</div><div class="step-t">调味：生抽少量，黑胡椒一点</div></div><div class="step"><div class="step-n">06</div><div class="step-t">中火煮 8–10 分钟</div></div><div class="step"><div class="step-n">07</div><div class="step-t">完成：想吃饱一点可以配少量饭</div></div></div></div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 04</div><div class="meal-title">Soy Garlic Chicken</div><div class="meal-cn">酱油蒜香鸡</div><div class="tags"><span class="tag tag-airfryer">Air Fryer</span><span class="tag tag-quick">Simple</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">煮饭：生米 70g 先煮</div></div><div class="step"><div class="step-n">02</div><div class="step-t">切鸡肉：鸡胸肉或鸡腿肉切块</div></div><div class="step"><div class="step-n">03</div><div class="step-t">腌鸡肉：生抽 + 蒜 + 黑胡椒，腌 10–15 分钟</div></div><div class="step"><div class="step-n">04</div><div class="step-t">准备西兰花：洗好切小朵</div></div><div class="step"><div class="step-n">05</div><div class="step-t">煮鸡肉：Air fryer 180°C 12–18 分钟，或平底锅少油煎熟</div></div><div class="step"><div class="step-n">06</div><div class="step-t">煮西兰花：水煮/蒸 3–5 分钟</div></div><div class="step"><div class="step-n">07</div><div class="step-t">装盘：鸡肉 + 西兰花 + 饭</div></div></div></div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 05</div><div class="meal-title">Chicken Lettuce Wrap</div><div class="meal-cn">生菜包鸡</div><div class="tags"><span class="tag tag-nocook">Low Carb</span><span class="tag tag-quick">Fresh</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">切鸡胸肉：切薄片或小条</div></div><div class="step"><div class="step-n">02</div><div class="step-t">腌鸡肉：生抽 + 黑胡椒 + 蒜，腌 10 分钟</div></div><div class="step"><div class="step-n">03</div><div class="step-t">洗生菜：生菜一片片洗好沥干</div></div><div class="step"><div class="step-n">04</div><div class="step-t">切黄瓜：黄瓜切条</div></div><div class="step"><div class="step-n">05</div><div class="step-t">煎鸡肉：少油煎熟或 air fryer</div></div><div class="step"><div class="step-n">06</div><div class="step-t">调酱：light mayo 或 gochujang 少量，最多 1 tbsp</div></div><div class="step"><div class="step-n">07</div><div class="step-t">包起来：生菜 + 鸡肉 + 黄瓜 + 酱，直接吃</div></div></div></div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 06</div><div class="meal-title">Lean Pork Cabbage Bowl</div><div class="meal-cn">瘦肉碎包菜饭</div><div class="tags"><span class="tag tag-quick">One Pan</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">煮饭：生米 70g 先煮</div></div><div class="step"><div class="step-n">02</div><div class="step-t">切包菜：包菜切丝</div></div><div class="step"><div class="step-n">03</div><div class="step-t">热锅：少油，放蒜炒香</div></div><div class="step"><div class="step-n">04</div><div class="step-t">炒肉碎：放瘦猪肉碎炒到变色</div></div><div class="step"><div class="step-n">05</div><div class="step-t">加包菜：加入包菜炒软</div></div><div class="step"><div class="step-n">06</div><div class="step-t">调味：生抽 + 黑胡椒，不要太咸</div></div><div class="step"><div class="step-n">07</div><div class="step-t">装碗：饭 + 肉碎包菜</div></div></div></div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 07</div><div class="meal-title">Tofu Mushroom Egg</div><div class="meal-cn">豆腐菇鸡蛋</div><div class="tags"><span class="tag tag-quick">Simple</span><span class="tag tag-nocook">Light</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">切豆腐：豆腐切块</div></div><div class="step"><div class="step-n">02</div><div class="step-t">切菇：菇类洗好切小</div></div><div class="step"><div class="step-n">03</div><div class="step-t">打蛋：2–3 粒鸡蛋打散</div></div><div class="step"><div class="step-n">04</div><div class="step-t">热锅：少油，先炒菇</div></div><div class="step"><div class="step-n">05</div><div class="step-t">加豆腐：放豆腐轻轻翻，不要弄太碎</div></div><div class="step"><div class="step-n">06</div><div class="step-t">加鸡蛋：倒入蛋液，煮到凝固</div></div><div class="step"><div class="step-n">07</div><div class="step-t">调味：生抽少量 + 黑胡椒</div></div></div></div>
+    <div class="meal"><div class="meal-head"><div class="meal-num">Option 08</div><div class="meal-title">Fishball Tofu Soup</div><div class="meal-cn">鱼丸豆腐汤</div><div class="tags"><span class="tag tag-soup">Soup</span><span class="tag tag-quick">Simple</span></div></div><div class="meal-steps"><div class="step"><div class="step-n">01</div><div class="step-t">切豆腐：豆腐切块</div></div><div class="step"><div class="step-n">02</div><div class="step-t">切菇：菇类洗好切小</div></div><div class="step"><div class="step-n">03</div><div class="step-t">煮水：锅里放水煮开</div></div><div class="step"><div class="step-n">04</div><div class="step-t">下鱼丸：放鱼丸煮到浮起来</div></div><div class="step"><div class="step-n">05</div><div class="step-t">加豆腐和菇：继续煮 5–8 分钟</div></div><div class="step"><div class="step-n">06</div><div class="step-t">调味：生抽少量 + 黑胡椒</div></div><div class="step"><div class="step-n">07</div><div class="step-t">撒青葱：最后加青葱即可</div></div></div></div>
+  </div>
+
+</div><!-- end page -->
+
+<script>
+  // Progress
+  const START = new Date('2026-06-22T00:00:00');
+  (function(){
+    const now = new Date();
+    const day = Math.max(0, Math.min(Math.floor((now - START)/(86400000)), 100));
+    const pct = Math.round(day);
+    document.getElementById('dayNum').innerHTML = `${day}<sup>/ 100</sup>`;
+    document.getElementById('pctNum').textContent = `${pct}%`;
+    setTimeout(()=>{ document.getElementById('progFill').style.width = pct + '%'; }, 100);
+  })();
+
+  // Tabs
+  const tabs = document.querySelectorAll('.tab');
+  const secs = document.querySelectorAll('.section');
+  function switchTab(i){
+    tabs.forEach((t,idx)=>t.classList.toggle('active',idx===i));
+    secs.forEach((s,idx)=>s.classList.toggle('active',idx===i));
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  // Category toggle
+  function toggleCat(id){ document.getElementById(id).classList.toggle('open'); }
+  function toggleStaples(id){ document.getElementById(id).classList.toggle('open'); }
+
+  // Grocery check
+  const GROCERY_STORAGE_KEY = 'groceryMealPlan.items.v1';
+  let groceryEditing = false;
+
+  function toggleCheck(el){
+    if (groceryEditing) return;
+    el.classList.toggle('checked');
+    el.querySelector('.g-check').classList.toggle('checked');
+  }
+
+  function escapeHtml(value){
+    return String(value || '').replace(/[&<>"']/g, ch => ({
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#39;'
+    }[ch]));
+  }
+
+  function makeGroceryItem(item){
+    const div = document.createElement('div');
+    div.className = 'g-item' + (item.checked ? ' checked' : '');
+    div.onclick = function(){ toggleCheck(this); };
+    div.innerHTML = `
+      <div class="g-check"></div>
+      <div class="g-info">
+        <div class="g-name">${escapeHtml(item.name)}</div>
+        <div class="g-cn">${escapeHtml(item.note)}</div>
+      </div>
+      <div class="g-qty">${escapeHtml(item.qty || '-')}</div>
+      <button class="g-delete" onclick="deleteGroceryItem(event, this)" aria-label="Remove item">×</button>
+    `;
+    return div;
+  }
+
+  function ensureDeleteButtons(){
+    document.querySelectorAll('#sec0 .g-item').forEach(item => {
+      if (!item.querySelector('.g-delete')) {
+        const btn = document.createElement('button');
+        btn.className = 'g-delete';
+        btn.type = 'button';
+        btn.setAttribute('aria-label', 'Remove item');
+        btn.textContent = '×';
+        btn.onclick = function(event){ deleteGroceryItem(event, this); };
+        item.appendChild(btn);
+      }
+    });
+  }
+
+  function updateGroceryBadges(){
+    document.querySelectorAll('#sec0 .cat').forEach(cat => {
+      const badge = cat.querySelector('.cat-badge');
+      if (badge) badge.textContent = cat.querySelectorAll('.g-item').length;
+    });
+  }
+
+  function populateGroceryCategorySelect(){
+    const select = document.getElementById('addCat');
+    if (!select) return;
+    select.innerHTML = '';
+    document.querySelectorAll('#sec0 .cat').forEach(cat => {
+      const option = document.createElement('option');
+      option.value = cat.id;
+      option.textContent = cat.querySelector('.cat-name')?.textContent?.trim() || cat.id;
+      select.appendChild(option);
+    });
+  }
+
+  function serializeGrocery(){
+    return Array.from(document.querySelectorAll('#sec0 .cat')).map(cat => ({
+      id: cat.id,
+      items: Array.from(cat.querySelectorAll('.g-item')).map(item => ({
+        name: item.querySelector('.g-name')?.textContent?.trim() || '',
+        note: item.querySelector('.g-cn')?.textContent?.trim() || '',
+        qty: item.querySelector('.g-qty')?.textContent?.trim() || '',
+        checked: item.classList.contains('checked')
+      }))
+    }));
+  }
+
+  function loadSavedGrocery(){
+    try {
+      const saved = JSON.parse(localStorage.getItem(GROCERY_STORAGE_KEY) || 'null');
+      if (!Array.isArray(saved)) return;
+      saved.forEach(group => {
+        const body = document.querySelector(`#${group.id} .cat-body`);
+        if (!body || !Array.isArray(group.items)) return;
+        body.innerHTML = '';
+        group.items.forEach(item => body.appendChild(makeGroceryItem(item)));
+      });
+    } catch (err) {
+      console.warn('Could not load saved grocery list', err);
+    }
+  }
+
+  function saveGrocery(){
+    try {
+      localStorage.setItem(GROCERY_STORAGE_KEY, JSON.stringify(serializeGrocery()));
+    } catch (err) {
+      console.warn('Could not save grocery list', err);
+    }
+    groceryEditing = false;
+    document.body.classList.remove('grocery-editing');
+    document.getElementById('groceryEditBtn').style.display = '';
+    document.getElementById('grocerySaveBtn').style.display = 'none';
+    updateGroceryBadges();
+  }
+
+  function toggleGroceryEdit(){
+    groceryEditing = true;
+    document.body.classList.add('grocery-editing');
+    document.getElementById('groceryEditBtn').style.display = 'none';
+    document.getElementById('grocerySaveBtn').style.display = '';
+    ensureDeleteButtons();
+    populateGroceryCategorySelect();
+  }
+
+  function addGroceryItem(){
+    const catId = document.getElementById('addCat').value;
+    const nameInput = document.getElementById('addName');
+    const noteInput = document.getElementById('addCn');
+    const qtyInput = document.getElementById('addQty');
+    const name = nameInput.value.trim();
+    if (!name) {
+      nameInput.focus();
+      return;
+    }
+    const cat = document.getElementById(catId);
+    const body = cat?.querySelector('.cat-body');
+    if (!body) return;
+    body.appendChild(makeGroceryItem({
+      name,
+      note: noteInput.value.trim(),
+      qty: qtyInput.value.trim(),
+      checked: false
+    }));
+    cat.classList.add('open');
+    nameInput.value = '';
+    noteInput.value = '';
+    qtyInput.value = '';
+    nameInput.focus();
+    updateGroceryBadges();
+  }
+
+  function deleteGroceryItem(event, button){
+    event.stopPropagation();
+    button.closest('.g-item')?.remove();
+    updateGroceryBadges();
+  }
+
+  loadSavedGrocery();
+  ensureDeleteButtons();
+  populateGroceryCategorySelect();
+  updateGroceryBadges();
+
+  // Theme
+  let dark = false;
+  function toggleTheme(){
+    dark = !dark;
+    document.body.setAttribute('data-theme', dark?'dark':'light');
+    document.getElementById('themeIcon').textContent = dark?'☀️':'🌙';
+    document.getElementById('themeLabel').textContent = dark?'Light':'Dark';
+  }
+</script>
+</body>
+</html>
